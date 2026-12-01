@@ -144,8 +144,8 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
   <section id="precificacao">
     <div class="head">
       <div class="eyebrow">Precificação</div>
-      <h2>Como os municípios cobram</h2>
-      <p class="muted">Lido dos itens de cada contratação de serviço técnico no PNCP (por exemplo, 12 MÊS × R$ 7.500). <span data-draw="n" data-source="prec_resumo" data-field="pct_global" data-row="0" data-fmt="pct">—</span> fecham um preço global pelo projeto e <span data-draw="n" data-source="prec_resumo" data-field="pct_mensal" data-row="0" data-fmt="pct">—</span> cobram mensalidade. Nenhum município cobra percentual do FPM.</p>
+      <h2>Como os municípios pagam</h2>
+      <p class="muted">Lido dos itens de cada contratação de serviço técnico no PNCP (por exemplo, 12 MÊS × R$ 7.500). <span data-draw="n" data-source="prec_resumo" data-field="pct_global" data-row="0" data-fmt="pct">—</span> pagam um preço global pelo projeto e <span data-draw="n" data-source="prec_resumo" data-field="pct_mensal" data-row="0" data-fmt="pct">—</span> pagam mensalidade. Nenhum município paga percentual do FPM.</p>
     </div>
     <div class="split">
       <div class="chart" id="modelos-cobranca" data-draw="prec-modelos" data-source="prec_modelos" style="min-height:220px"></div>
@@ -169,7 +169,7 @@ html,body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:
       <summary>Ver contratação por contratação</summary>
       <div class="tablewrap">
         <table data-source="precificacao" data-row-key="controle_pncp">
-          <thead><tr><th data-field="municipio">Município</th><th data-field="uf">UF</th><th data-field="categoria">Tipo</th><th data-field="modelo">Modelo de cobrança</th><th data-field="meses">Meses</th><th data-field="valor_mensal">Valor mensal</th><th data-field="valor_hora">Valor/hora</th><th data-field="valor_total">Valor total</th><th data-field="contratado">Contratado</th></tr></thead>
+          <thead><tr><th data-field="municipio">Município</th><th data-field="uf">UF</th><th data-field="categoria">Tipo</th><th data-field="modelo">Modelo de pagamento</th><th data-field="meses">Meses</th><th data-field="valor_mensal">Valor mensal</th><th data-field="valor_hora">Valor/hora</th><th data-field="valor_total">Valor total</th><th data-field="contratado">Contratado</th></tr></thead>
           <tbody data-draw="tab-prec"></tbody>
         </table>
       </div>
@@ -489,8 +489,8 @@ dash.draw('rosario', (el) => {
 });
 
 dash.calc('prec_modelos', {
-  title: 'Modelos de cobrança',
-  description: 'Quantidade e participação de cada modelo de cobrança entre as contratações de serviço técnico.',
+  title: 'Modelos de pagamento',
+  description: 'Quantidade e participação de cada modelo de pagamento entre as contratações de serviço técnico.',
   inputs: ['precificacao'],
   fn: (precificacao) => {
     const c = d3.rollups(precificacao, (v) => v.length, (r) => r.modelo).sort((a, b) => b[1] - a[1]);
@@ -538,12 +538,12 @@ dash.calc('prec_fornecedores', {
 
 dash.draw('prec-modelos', (el) => {
   const s = dash.data('prec_modelos');
-  if (s.status !== 'ok') { el.textContent = s.status === 'error' ? 'Não foi possível carregar os modelos de cobrança.' : ''; return; }
+  if (s.status !== 'ok') { el.textContent = s.status === 'error' ? 'Não foi possível carregar os modelos de pagamento.' : ''; return; }
   el.replaceChildren();
   const data = s.data;
   const W = el.clientWidth || 360, rowH = 24, H = data.length * rowH + 6, lw = Math.min(230, W * 0.55), vw = 70;
   const x = d3.scaleLinear().domain([0, d3.max(data, (d) => d.contratos)]).range([0, Math.max(30, W - lw - vw)]);
-  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Contratações por modelo de cobrança');
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Contratações por modelo de pagamento');
   const g = svg.selectAll('g').data(data).join('g').attr('transform', (d, i) => `translate(0,${i * rowH + 3})`);
   g.append('text').attr('x', 0).attr('y', 14).style('font-size', '11px').style('fill', 'var(--color-fg)').text((d) => d.modelo.replace(/ \(.*\)$/, ''));
   g.append('rect').attr('x', lw).attr('y', 3).attr('height', 14).attr('rx', 2).attr('width', (d) => Math.max(1, x(d.contratos))).style('fill', (d, i) => (i < 2 ? dash.colors[0] : 'var(--cds-chart-muted)'));
